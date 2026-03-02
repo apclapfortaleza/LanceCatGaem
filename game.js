@@ -1058,17 +1058,10 @@
   // Main Render
   // -------------------------------------------------------------------------
   function render() {
-    // DPI-aware canvas sizing
-    const dpr = window.devicePixelRatio || 1;
-    const displayW = window.innerWidth;
-    const displayH = window.innerHeight;
-    
-    if (canvas.width !== displayW * dpr || canvas.height !== displayH * dpr) {
-      canvas.width = displayW * dpr;
-      canvas.height = displayH * dpr;
-      canvas.style.width = displayW + 'px';
-      canvas.style.height = displayH + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Keep canvas at 1:1 CSS pixel ratio (pixel art doesn't need high-DPI)
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     }
     if (!level) return;
 
