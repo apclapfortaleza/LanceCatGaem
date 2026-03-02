@@ -117,7 +117,7 @@ const LEVELS = [
       { type: "trash_pile", x: 25, y: 20, scale: 6 },
       { type: "trashbags", x: 36, y: 11, scale: 6, hitbox: { ox: 0, oy: 1, w: 4, h: -2 } },
       { type: "boxes", x: -5, y: 25, scale: 15, hitbox: { ox: 2, oy: 3, w: 8, h: 4 } },
-      { type: "boxes", x: -3, y: 13, scale: 10, hitbox: { ox: 1, oy: 2, w: 5, h: 3 } },
+      { type: "boxes", x: -3, y: 13, scale: 10, hitbox: { ox: 1, oy: 0, w: 7.5, h: -7 } },
       
       // Wall details (no hitboxes, on the wall)
       { type: "posters", x: 18, y: 4, scale: 4, alpha: 0.8 },

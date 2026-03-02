@@ -394,6 +394,33 @@ html, body {
   50% { opacity: 0.3; }
 }
 
+.dialogue-skip {
+  position: absolute;
+  top: clamp(6px, 1vh, 10px);
+  right: clamp(8px, 1.5vw, 14px);
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 1.5vw, 9px);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  padding: clamp(4px, 0.8vh, 6px) clamp(8px, 1.5vw, 12px);
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  z-index: 2;
+  pointer-events: all;
+}
+
+.dialogue-skip:hover,
+.dialogue-skip:active {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
 /* --- Interaction Prompt --- */
 #interact-prompt {
   position: fixed;

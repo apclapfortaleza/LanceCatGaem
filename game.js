@@ -44,6 +44,7 @@
   const dialogueSpeaker = document.getElementById("dialogue-speaker");
   const dialogueText = document.getElementById("dialogue-text");
   const dialogueContinue = document.getElementById("dialogue-continue");
+  const dialogueSkip = document.getElementById("dialogue-skip");
   const interactPrompt = document.getElementById("interact-prompt");
   const journalPanel = document.getElementById("journal-panel");
   const journalEntries = document.getElementById("journal-entries");
@@ -615,6 +616,27 @@
       onDialogueEnd = null;
       setTimeout(cb, 400);
     }
+  }
+
+  function skipDialogue() {
+    if (gameState !== "dialogue") return;
+    clearInterval(typewriterTimer);
+    dialogueQueue = [];
+    dialogueIndex = 0;
+    closeDialogue();
+  }
+
+  // Skip button event listeners
+  if (dialogueSkip) {
+    dialogueSkip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      skipDialogue();
+    });
+    dialogueSkip.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      skipDialogue();
+    }, { passive: false });
   }
 
   // -------------------------------------------------------------------------
