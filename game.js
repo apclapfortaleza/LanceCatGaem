@@ -18,7 +18,33 @@
   const TYPEWRITER_SPEED = 28;
 
   // Toggle hitbox debug rendering (set to true to see all hitboxes)
-  const SHOW_HITBOXES = true;
+  const SHOW_HITBOXES = false;
+
+  // -------------------------------------------------------------------------
+  // Viewport & Zoom Configuration
+  // -------------------------------------------------------------------------
+  // Adjust these values to zoom in or out on different devices.
+  // Values > 1 mean ZOOM IN. Values < 1 mean ZOOM OUT.
+  const VIEWPORT_CONFIG = {
+    desktop: 1.5, // Used for large screens (e.g. 1.5x zoom)
+    tablet: 1.2,  // Used for medium screens
+    mobile: 1.0   // Used for small screens
+  };
+
+  function getViewportScale() {
+    const w = window.innerWidth;
+    if (w <= 600) return VIEWPORT_CONFIG.mobile;
+    if (w <= 1024) return VIEWPORT_CONFIG.tablet;
+    return VIEWPORT_CONFIG.desktop;
+  }
+
+  function getViewWidth() {
+    return window.innerWidth / getViewportScale();
+  }
+
+  function getViewHeight() {
+    return window.innerHeight / getViewportScale();
+  }
 
   // -------------------------------------------------------------------------
   // Mobile / Touch Detection
@@ -241,8 +267,8 @@
 
     initParticles();
 
-    camera.x = player.x - window.innerWidth / 2;
-    camera.y = (player.y - player.z) - window.innerHeight / 2;
+    camera.x = player.x - getViewWidth() / 2;
+    camera.y = (player.y - player.z) - getViewHeight() / 2;
     clampCamera();
 
     hudRoom.textContent = level.name;
@@ -523,9 +549,9 @@
   // Camera
   // -------------------------------------------------------------------------
   function updateCamera() {
-    // Use CSS pixel dimensions for camera, not canvas buffer dimensions
-    const viewW = window.innerWidth;
-    const viewH = window.innerHeight;
+    // Use CSS pixel dimensions for camera, scaled by the viewport config
+    const viewW = getViewWidth();
+    const viewH = getViewHeight();
     const targetX = player.x + player.w / 2 - viewW / 2;
     const targetY = player.y + player.h / 2 - viewH / 2;
     camera.x += (targetX - camera.x) * CAMERA_LERP;
@@ -539,8 +565,8 @@
       worldW = level.lockedWidth * TILE;
     }
     const worldH = level.height * TILE;
-    const viewW = window.innerWidth;
-    const viewH = window.innerHeight;
+    const viewW = getViewWidth();
+    const viewH = getViewHeight();
 
     camera.x = Math.max(0, Math.min(camera.x, worldW - viewW));
     camera.y = Math.max(0, Math.min(camera.y, worldH - viewH));
@@ -693,7 +719,7 @@
     for (const p of particles) {
       const sx = p.x - camera.x;
       const sy = p.y - camera.y;
-      if (sx < -10 || sx > window.innerWidth + 10 || sy < -10 || sy > window.innerHeight + 10) continue;
+      if (sx < -10 || sx > getViewWidth() + 10 || sy < -10 || sy > getViewHeight() + 10) continue;
       ctx.save();
       ctx.globalAlpha = p.alpha;
       ctx.fillStyle = "#fff";
@@ -836,7 +862,7 @@
 
         // 1. Draw Wobbly Bricks
         const startCol = Math.floor(camera.x / brickW) - 1;
-        const endCol = Math.ceil((camera.x + window.innerWidth) / brickW) + 1;
+        const endCol = Math.ceil((camera.x + getViewWidth()) / brickW) + 1;
         const wallTop = -TILE * 10;
         const startRow = Math.floor((camera.y + wallTop) / brickH) - 1;
         const endRow = Math.ceil(((level.minDepth || 8) * TILE) / brickH) + 1;
@@ -929,14 +955,14 @@
             wallGrad.addColorStop(0.7, "rgba(0,0,0,0.0)");
             wallGrad.addColorStop(1, "rgba(0,0,0,0.5)");  // Ambient shadow near the floor
             ctx.fillStyle = wallGrad;
-            ctx.fillRect(0, 0, window.innerWidth, floorY);
+            ctx.fillRect(0, 0, getViewWidth(), floorY);
         }
 
         // 4. Hand-drawn dividing line between wall and floor
         ctx.strokeStyle = "rgba(0,0,0,0.5)";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let lx = 0; lx < window.innerWidth; lx += 8) {
+        for (let lx = 0; lx < getViewWidth(); lx += 8) {
           const wobble = (Math.random() - 0.5) * 2;
           if (lx === 0) ctx.moveTo(lx, floorY + wobble);
           else ctx.lineTo(lx, floorY + wobble);
@@ -1058,15 +1084,21 @@
   // Main Render
   // -------------------------------------------------------------------------
   function render() {
-    // Keep canvas at 1:1 CSS pixel ratio (pixel art doesn't need high-DPI)
-    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+    const zoom = getViewportScale();
+    const viewW = getViewWidth();
+    const viewH = getViewHeight();
+
+    // Use CSS pixels, but apply the user viewport scaling 
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight || ctx._currentZoom !== zoom) {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
+      ctx._currentZoom = zoom;
     }
     if (!level) return;
 
     ctx.fillStyle = level.bgColor || "#000";
-    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.fillRect(0, 0, viewW, viewH);
 
     if (level.decorations) {
       for (const deco of level.decorations) {
@@ -1183,7 +1215,26 @@
       ctx.restore();
     }
 
+    drawFog();
     drawQuestOverlay();
+  }
+
+  function drawFog() {
+    if (!level.fog) return;
+
+    const px = player.x + player.w / 2 - camera.x;
+    const py = player.y - player.z + player.h / 2 - camera.y;
+
+    const f = level.fog;
+    const grad = ctx.createRadialGradient(px, py, f.innerRadius, px, py, f.outerRadius);
+    grad.addColorStop(0, `rgba(${f.r},${f.g},${f.b},0)`);
+    grad.addColorStop(0.5, `rgba(${f.r},${f.g},${f.b},${f.maxOpacity * 0.5})`);
+    grad.addColorStop(1, `rgba(${f.r},${f.g},${f.b},${f.maxOpacity})`);
+
+    ctx.save();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, getViewWidth(), getViewHeight());
+    ctx.restore();
   }
 
   function drawPlatforms() {
@@ -1278,8 +1329,8 @@
   function drawQuestOverlay() {
     // Subtle directional arrow when quest says "go right"
     if (questPhase === 5) {
-      const arrowX = window.innerWidth - 60;
-      const arrowY = window.innerHeight / 2;
+      const arrowX = getViewWidth() - 60;
+      const arrowY = getViewHeight() / 2;
       const arrowBob = Math.sin(Date.now() * 0.004) * 8;
       const arrowAlpha = Math.sin(Date.now() * 0.003) * 0.15 + 0.3;
 
@@ -1490,6 +1541,25 @@
       mobileControls.classList.add('hidden');
     }
   }
+
+  // -------------------------------------------------------------------------
+  // Prevent Browser Zooming
+  // -------------------------------------------------------------------------
+  document.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && (e.key === '=' || e.key === '-' || e.key === '0')) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  document.addEventListener('gesturechange', (e) => e.preventDefault());
+  document.addEventListener('gestureend', (e) => e.preventDefault());
 
   // -------------------------------------------------------------------------
   // Init

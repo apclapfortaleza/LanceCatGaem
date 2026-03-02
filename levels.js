@@ -156,5 +156,6 @@ const LEVELS = [
     portals: [],
 
     particles: { type: "mist", density: 20, color: "rgba(255,255,255,0.06)" },
+    fog: { innerRadius: 500, outerRadius: 1000, r: 0, g: 0, b: 0, maxOpacity: 0.96 },
   },
 ];
