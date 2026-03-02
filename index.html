@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Whiskers of Identity — A black-and-white 2D exploration game where you play as a cat rediscovering yourself.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Whiskers of Identity</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-cat">🐱</div>
+      <h1 class="loading-title">WHISKERS OF IDENTITY</h1>
+      <p class="loading-sub">You were someone before...</p>
+      <div class="loading-bar-container">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+      <p class="loading-text" id="loading-text">Loading sprites...</p>
+    </div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="title-screen" class="hidden">
+    <div class="title-content">
+      <h1 class="title-main">WHISKERS<br>OF<br>IDENTITY</h1>
+      <p class="title-tagline">You turned into a cat.<br>Now find out who you were.</p>
+      <div class="title-controls">
+        <button class="btn-start" id="btn-start">BEGIN</button>
+      </div>
+      <div class="title-instructions">
+        <p class="desktop-only">← → ↑ ↓ or W A S D — Move</p>
+        <p class="desktop-only">SPACE — Jump</p>
+        <p class="desktop-only">E — Talk / Interact</p>
+        <p class="desktop-only">J — Journal</p>
+        <p class="mobile-only">Use the on-screen controls to play</p>
+        <p class="mobile-only">D-pad to move • Buttons to jump & interact</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Film Grain Overlay -->
+  <div id="grain-overlay"></div>
+
+  <!-- Vignette Overlay -->
+  <div id="vignette-overlay"></div>
+
+  <!-- Room Title HUD -->
+  <div id="room-title" class="hidden">
+    <h2 id="room-name"></h2>
+    <p id="room-subtitle"></p>
+  </div>
+
+  <!-- Dialogue Box -->
+  <div id="dialogue-box" class="hidden">
+    <button class="dialogue-skip" id="dialogue-skip" aria-label="Skip dialogue">SKIP ▸▸</button>
+    <div class="dialogue-speaker" id="dialogue-speaker"></div>
+    <div class="dialogue-text" id="dialogue-text"></div>
+    <div class="dialogue-continue" id="dialogue-continue">▼ Tap or Press E</div>
+  </div>
+
+  <!-- Interaction Prompt -->
+  <div id="interact-prompt" class="hidden">
+    <span>Press E to talk</span>
+  </div>
+
+  <!-- Journal Panel -->
+  <div id="journal-panel" class="hidden">
+    <div class="journal-inner">
+      <h2 class="journal-title">📖 Memories</h2>
+      <div class="journal-entries" id="journal-entries">
+        <p class="journal-empty">No memories collected yet...</p>
+      </div>
+      <div class="journal-close">Press J or tap here to close</div>
+    </div>
+  </div>
+
+  <!-- Memory Collected Toast -->
+  <div id="memory-toast" class="hidden">
+    <div class="toast-icon">✦</div>
+    <div class="toast-text" id="toast-text">Memory collected!</div>
+  </div>
+
+  <!-- Room Transition Overlay -->
+  <div id="transition-overlay" class="hidden"></div>
+
+  <!-- HUD: Room indicator + collectible count -->
+  <div id="hud">
+    <div class="hud-room" id="hud-room">The Awakening</div>
+    <div class="hud-memories" id="hud-memories">✦ 0</div>
+  </div>
+
+  <!-- Game Complete Screen -->
+  <div id="game-complete" class="hidden">
+    <div class="complete-content">
+      <h1>You Remember.</h1>
+      <p class="complete-sub">Every piece of you, gathered under moonlight.</p>
+      <div class="complete-memories" id="complete-memories"></div>
+      <button class="btn-start" id="btn-restart">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Mobile Touch Controls -->
+  <div id="mobile-controls" class="hidden">
+    <!-- D-Pad (left side) -->
+    <div class="touch-dpad">
+      <button class="dpad-btn dpad-up" id="dpad-up" aria-label="Move Up">▲</button>
+      <button class="dpad-btn dpad-left" id="dpad-left" aria-label="Move Left">◀</button>
+      <button class="dpad-btn dpad-center" aria-label="Center"></button>
+      <button class="dpad-btn dpad-right" id="dpad-right" aria-label="Move Right">▶</button>
+      <button class="dpad-btn dpad-down" id="dpad-down" aria-label="Move Down">▼</button>
+    </div>
+
+    <!-- Action Buttons (right side) -->
+    <div class="touch-actions">
+      <button class="action-btn action-jump" id="btn-jump" aria-label="Jump">JUMP</button>
+      <button class="action-btn action-interact" id="btn-interact" aria-label="Interact">E</button>
+      <button class="action-btn action-journal" id="btn-journal" aria-label="Journal">J</button>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
